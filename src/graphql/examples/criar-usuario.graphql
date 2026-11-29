@@ -1,0 +1,10 @@
+# Variáveis: {"input": {"nome": "Ana", "email": "ana@email.com"}}
+mutation CriarUsuario($input: CriarUsuarioInput!) {
+  criarUsuario(input: $input) {
+    id
+    nome
+    email
+    telefone
+    status
+  }
+}

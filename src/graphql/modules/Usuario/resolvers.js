@@ -1,6 +1,8 @@
 const usuarios = require('../../../db');
 const perfis = require('../../../db/perfis');
 
+let proximoId = Math.max(0, ...usuarios.map(usuario => usuario.id)) + 1;
+
 module.exports = {
     Usuario: {
         telefone(obj) {
@@ -21,5 +23,20 @@ module.exports = {
         usuarios(_obj, { status }) {
             return usuarios.filter(usuario => usuario.status === status);
         },
+    },
+    Mutation: {
+        criarUsuario(_obj, { input }) {
+            const { nome, email, telefone, status } = input;
+            const usuario = {
+                id: proximoId++,
+                nome,
+                email,
+                telefone_fixo: telefone,
+                status
+            };
+
+            usuarios.push(usuario);
+            return usuario;
+        }
     }
 };

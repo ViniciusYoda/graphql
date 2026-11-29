@@ -16,3 +16,14 @@ type Query {
     usuario(id: ID): Usuario
     usuarios(status: StatusUsuario!): [Usuario!]!
 }
+
+input CriarUsuarioInput {
+    nome: String!
+    email: String!
+    telefone: String
+    status: StatusUsuario! = ATIVO
+}
+
+type Mutation {
+    criarUsuario(input: CriarUsuarioInput!): Usuario!
+}
