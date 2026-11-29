@@ -4,6 +4,32 @@ const perfis = require('../../../db/perfis');
 
 let proximoId = Math.max(0, ...usuarios.map(usuario => usuario.id)) + 1;
 
+function validarUsuario(nome, email, idAtual) {
+    const emailNormalizado = email?.trim().toLowerCase();
+
+    if (!nome?.trim()) {
+        throw new GraphQLError('Informe o nome do usuário.', {
+            extensions: { code: 'NOME_OBRIGATORIO', campo: 'nome' }
+        });
+    }
+
+    if (!emailNormalizado || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
+        throw new GraphQLError('Informe um email válido.', {
+            extensions: { code: 'EMAIL_INVALIDO', campo: 'email' }
+        });
+    }
+
+    const emailEmUso = usuarios.some(usuario =>
+        usuario.id !== idAtual && usuario.email.trim().toLowerCase() === emailNormalizado
+    );
+
+    if (emailEmUso) {
+        throw new GraphQLError('Já existe um usuário com este email.', {
+            extensions: { code: 'EMAIL_DUPLICADO', campo: 'email' }
+        });
+    }
+}
+
 module.exports = {
     Usuario: {
         telefone(obj) {
@@ -28,29 +54,7 @@ module.exports = {
     Mutation: {
         criarUsuario(_obj, { input }) {
             const { nome, email, telefone, status } = input;
-            const emailNormalizado = email.trim().toLowerCase();
-
-            if (!nome.trim()) {
-                throw new GraphQLError('Informe o nome do usuário.', {
-                    extensions: { code: 'NOME_OBRIGATORIO', campo: 'nome' }
-                });
-            }
-
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
-                throw new GraphQLError('Informe um email válido.', {
-                    extensions: { code: 'EMAIL_INVALIDO', campo: 'email' }
-                });
-            }
-
-            const emailEmUso = usuarios.some(usuario =>
-                usuario.email.trim().toLowerCase() === emailNormalizado
-            );
-
-            if (emailEmUso) {
-                throw new GraphQLError('Já existe um usuário com este email.', {
-                    extensions: { code: 'EMAIL_DUPLICADO', campo: 'email' }
-                });
-            }
+            validarUsuario(nome, email);
 
             const usuario = {
                 id: proximoId++,
@@ -61,6 +65,32 @@ module.exports = {
             };
 
             usuarios.push(usuario);
+            return usuario;
+        },
+        atualizarUsuario(_obj, { id, input }) {
+            const usuario = usuarios.find(usuario => usuario.id === Number(id));
+
+            if (!usuario) {
+                throw new GraphQLError('Usuário não encontrado.', {
+                    extensions: { code: 'USUARIO_NAO_ENCONTRADO', campo: 'id' }
+                });
+            }
+
+            const {
+                nome = usuario.nome,
+                email = usuario.email,
+                telefone = usuario.telefone_fixo,
+                status = usuario.status
+            } = input;
+
+            validarUsuario(nome, email, usuario.id);
+            if (status === null) {
+                throw new GraphQLError('Informe o status do usuário.', {
+                    extensions: { code: 'STATUS_OBRIGATORIO', campo: 'status' }
+                });
+            }
+
+            Object.assign(usuario, { nome, email, telefone_fixo: telefone, status });
             return usuario;
         }
     }

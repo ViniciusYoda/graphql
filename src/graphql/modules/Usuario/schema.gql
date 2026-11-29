@@ -24,6 +24,14 @@ input CriarUsuarioInput {
     status: StatusUsuario! = ATIVO
 }
 
+input AtualizarUsuarioInput {
+    nome: String
+    email: String
+    telefone: String
+    status: StatusUsuario
+}
+
 type Mutation {
     criarUsuario(input: CriarUsuarioInput!): Usuario!
+    atualizarUsuario(id: ID!, input: AtualizarUsuarioInput!): Usuario!
 }

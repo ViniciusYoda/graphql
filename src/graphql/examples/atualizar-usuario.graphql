@@ -1,0 +1,10 @@
+# Use atualizar-usuario.variables.json no painel de variáveis.
+mutation AtualizarUsuario($id: ID!, $input: AtualizarUsuarioInput!) {
+  atualizarUsuario(id: $id, input: $input) {
+    id
+    nome
+    email
+    telefone
+    status
+  }
+}
