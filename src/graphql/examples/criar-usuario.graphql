@@ -1,4 +1,6 @@
 # Variáveis: {"input": {"nome": "Ana", "email": "ana@email.com"}}
+# Em caso de erro, leia errors[0].message, errors[0].extensions.code
+# e errors[0].extensions.campo nas validações da mutation.
 mutation CriarUsuario($input: CriarUsuarioInput!) {
   criarUsuario(input: $input) {
     id

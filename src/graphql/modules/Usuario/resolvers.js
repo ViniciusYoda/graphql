@@ -1,3 +1,4 @@
+const { GraphQLError } = require('graphql');
 const usuarios = require('../../../db');
 const perfis = require('../../../db/perfis');
 
@@ -27,6 +28,30 @@ module.exports = {
     Mutation: {
         criarUsuario(_obj, { input }) {
             const { nome, email, telefone, status } = input;
+            const emailNormalizado = email.trim().toLowerCase();
+
+            if (!nome.trim()) {
+                throw new GraphQLError('Informe o nome do usuário.', {
+                    extensions: { code: 'NOME_OBRIGATORIO', campo: 'nome' }
+                });
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
+                throw new GraphQLError('Informe um email válido.', {
+                    extensions: { code: 'EMAIL_INVALIDO', campo: 'email' }
+                });
+            }
+
+            const emailEmUso = usuarios.some(usuario =>
+                usuario.email.trim().toLowerCase() === emailNormalizado
+            );
+
+            if (emailEmUso) {
+                throw new GraphQLError('Já existe um usuário com este email.', {
+                    extensions: { code: 'EMAIL_DUPLICADO', campo: 'email' }
+                });
+            }
+
             const usuario = {
                 id: proximoId++,
                 nome,
