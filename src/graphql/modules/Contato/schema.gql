@@ -1,0 +1,26 @@
+enum TipoContato {
+    EMAIL
+    TELEFONE
+}
+
+type Contato {
+    id: ID!
+    usuarioId: ID!
+    tipo: TipoContato!
+    valor: String!
+}
+
+input CriarContatoInput {
+    usuarioId: ID!
+    tipo: TipoContato!
+    valor: String!
+}
+
+extend type Usuario {
+    contatos: [Contato!]!
+}
+
+extend type Mutation {
+    criarContato(input: CriarContatoInput!): Contato!
+    deletarContato(id: ID!): Contato!
+}

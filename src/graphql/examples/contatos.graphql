@@ -1,0 +1,28 @@
+# Selecione ListarContatos, CriarContato ou DeletarContato no Apollo Sandbox.
+query ListarContatos($usuarioId: ID!) {
+  usuario(id: $usuarioId) {
+    nome
+    contatos {
+      id
+      tipo
+      valor
+    }
+  }
+}
+
+mutation CriarContato($input: CriarContatoInput!) {
+  criarContato(input: $input) {
+    id
+    usuarioId
+    tipo
+    valor
+  }
+}
+
+mutation DeletarContato($id: ID!) {
+  deletarContato(id: $id) {
+    id
+    tipo
+    valor
+  }
+}
