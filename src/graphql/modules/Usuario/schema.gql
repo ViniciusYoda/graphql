@@ -31,7 +31,12 @@ input AtualizarUsuarioInput {
     status: StatusUsuario
 }
 
+input DeletarUsuarioInput {
+    id: ID!
+}
+
 type Mutation {
     criarUsuario(input: CriarUsuarioInput!): Usuario!
     atualizarUsuario(id: ID!, input: AtualizarUsuarioInput!): Usuario!
+    deletarUsuario(input: DeletarUsuarioInput!): Usuario!
 }

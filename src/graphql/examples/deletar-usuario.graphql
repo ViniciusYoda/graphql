@@ -1,0 +1,7 @@
+# Use deletar-usuario.variables.json no painel de variáveis.
+mutation DeletarUsuario($input: DeletarUsuarioInput!) {
+  deletarUsuario(input: $input) {
+    id
+    nome
+  }
+}

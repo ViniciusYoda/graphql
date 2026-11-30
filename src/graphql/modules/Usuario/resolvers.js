@@ -30,6 +30,18 @@ function validarUsuario(nome, email, idAtual) {
     }
 }
 
+function localizarUsuarioParaMutacao(id) {
+    const indice = usuarios.findIndex(usuario => usuario.id === Number(id));
+
+    if (indice === -1) {
+        throw new GraphQLError('Usuário não encontrado.', {
+            extensions: { code: 'USUARIO_NAO_ENCONTRADO', campo: 'id' }
+        });
+    }
+
+    return indice;
+}
+
 module.exports = {
     Usuario: {
         telefone(obj) {
@@ -68,13 +80,7 @@ module.exports = {
             return usuario;
         },
         atualizarUsuario(_obj, { id, input }) {
-            const usuario = usuarios.find(usuario => usuario.id === Number(id));
-
-            if (!usuario) {
-                throw new GraphQLError('Usuário não encontrado.', {
-                    extensions: { code: 'USUARIO_NAO_ENCONTRADO', campo: 'id' }
-                });
-            }
+            const usuario = usuarios[localizarUsuarioParaMutacao(id)];
 
             const {
                 nome = usuario.nome,
@@ -91,6 +97,11 @@ module.exports = {
             }
 
             Object.assign(usuario, { nome, email, telefone_fixo: telefone, status });
+            return usuario;
+        },
+        deletarUsuario(_obj, { input }) {
+            const indice = localizarUsuarioParaMutacao(input.id);
+            const [usuario] = usuarios.splice(indice, 1);
             return usuario;
         }
     }
