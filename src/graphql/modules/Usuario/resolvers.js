@@ -30,8 +30,7 @@ function exigirUsuario(usuario, info) {
 
 async function salvarUsuario(operacao) {
     try {
-        const [usuario] = await operacao.returning('*');
-        return usuario;
+        return await operacao;
     } catch (erro) {
         if (erro.code === '23505' && erro.constraint === 'usuarios_email_unico') {
             throw new GraphQLError('Já existe um usuário com este email.', {
@@ -48,32 +47,31 @@ module.exports = {
             return usuario.telefone_fixo;
         },
         perfil(usuario, _args, context) {
-            return context.db('perfis').where('usuario_id', usuario.id).first();
+            return context.dataSources.perfis.findByUsuarioId(usuario.id);
         }
     },
     Query: {
         usuario(_parent, args, context) {
             const { id } = args;
-            const consulta = context.db('usuarios');
-            return id ? consulta.where('id', idInteiro(id)).first() : consulta.orderBy('id').first();
+            return id
+                ? context.dataSources.usuarios.findById(idInteiro(id))
+                : context.dataSources.usuarios.findFirst();
         },
         usuarios(_parent, args, context) {
-            return context.db('usuarios').where({ status: args.status }).orderBy('id');
+            return context.dataSources.usuarios.findByStatus(args.status);
         }
     },
     Mutation: {
         criarUsuario(_parent, args, context) {
             const { nome, email, telefone = null, status } = args.input;
             const emailNormalizado = validarUsuario(nome, email);
-            return salvarUsuario(context.db('usuarios').insert({
+            return salvarUsuario(context.dataSources.usuarios.create({
                 nome, email: emailNormalizado, telefone_fixo: telefone, status
             }));
         },
         atualizarUsuario(_parent, args, context, info) {
             const { id, input } = args;
-            return context.db.transaction(async trx => {
-                const filtro = { id: idInteiro(id) };
-                const usuario = exigirUsuario(await trx('usuarios').where(filtro).forUpdate().first(), info);
+            return salvarUsuario(context.dataSources.usuarios.update(idInteiro(id), usuario => {
                 const {
                     nome = usuario.nome,
                     email = usuario.email,
@@ -88,12 +86,11 @@ module.exports = {
                     });
                 }
 
-                return salvarUsuario(trx('usuarios').where(filtro)
-                    .update({ nome, email: emailNormalizado, telefone_fixo: telefone, status }));
-            });
+                return { nome, email: emailNormalizado, telefone_fixo: telefone, status };
+            })).then(usuario => exigirUsuario(usuario, info));
         },
         async deletarUsuario(_parent, args, context, info) {
-            const [usuario] = await context.db('usuarios').where('id', idInteiro(args.input.id)).del().returning('*');
+            const usuario = await context.dataSources.usuarios.delete(idInteiro(args.input.id));
             return exigirUsuario(usuario, info);
         }
     }

@@ -13,7 +13,7 @@ module.exports = {
     },
     Usuario: {
         contatos(usuario, _args, context) {
-            return context.db('contatos').where('usuario_id', usuario.id).orderBy('id');
+            return context.dataSources.contatos.findByUsuarioId(usuario.id);
         }
     },
     Mutation: {
@@ -31,8 +31,7 @@ module.exports = {
             }
 
             try {
-                const [contato] = await context.db('contatos').insert({ usuario_id: usuarioId, tipo, valor }).returning('*');
-                return contato;
+                return await context.dataSources.contatos.create({ usuario_id: usuarioId, tipo, valor });
             } catch (erro) {
                 if (erro.code === '23503') throw usuarioNaoEncontrado(info);
                 if (erro.code === '23505' && erro.constraint === 'contatos_usuario_tipo_valor_unico') {
@@ -44,7 +43,7 @@ module.exports = {
             }
         },
         async deletarContato(_parent, args, context, info) {
-            const [contato] = await context.db('contatos').where('id', idInteiro(args.id)).del().returning('*');
+            const contato = await context.dataSources.contatos.delete(idInteiro(args.id));
             if (!contato) {
                 throw new GraphQLError('Contato não encontrado.', {
                     extensions: { code: 'CONTATO_NAO_ENCONTRADO', campo: 'id', operacao: info.fieldName }
