@@ -1,0 +1,35 @@
+enum TaskStatus {
+    TODO
+    IN_PROGRESS
+    DONE
+}
+
+type Task {
+    id: ID!
+    title: String!
+    description: String
+    status: TaskStatus!
+}
+
+extend type Query {
+    task(id: ID!): Task
+    tasks: [Task!]!
+}
+
+input CreateTaskInput {
+    title: String!
+    description: String
+    status: TaskStatus = TODO
+}
+
+input UpdateTaskInput {
+    title: String
+    description: String
+    status: TaskStatus
+}
+
+extend type Mutation {
+    createTask(input: CreateTaskInput!): Task!
+    updateTask(id: ID!, input: UpdateTaskInput!): Task!
+    deleteTask(id: ID!): Task!
+}

@@ -2,16 +2,17 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const usuario = require('./Usuario/resolvers');
 const contato = require('./Contato/resolvers');
+const task = require('./Task/resolvers');
 
-const typeDefs = ['Usuario', 'Perfil', 'Contato'].map(modulo =>
+const typeDefs = ['Usuario', 'Perfil', 'Contato', 'Task'].map(modulo =>
     readFileSync(join(__dirname, modulo, 'schema.gql'), 'utf8')
 );
 
 const resolvers = {
-    ...usuario,
-    Contato: contato.Contato,
     Usuario: { ...usuario.Usuario, ...contato.Usuario },
-    Mutation: { ...usuario.Mutation, ...contato.Mutation }
+    Contato: contato.Contato,
+    Query: { ...usuario.Query, ...task.Query },
+    Mutation: { ...usuario.Mutation, ...contato.Mutation, ...task.Mutation }
 };
 
 module.exports = { typeDefs, resolvers };
