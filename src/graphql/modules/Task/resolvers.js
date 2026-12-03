@@ -1,5 +1,6 @@
 const ValidationError = require('../../../errors/ValidationError');
 const NotFoundError = require('../../../errors/NotFoundError');
+const { exigirAutenticacao } = require('../../../auth/jwt');
 const idInteiro = require('../../../db/ids');
 
 function erroTaskNaoEncontrada() {
@@ -16,14 +17,17 @@ function validarTitulo(title) {
 module.exports = {
     Query: {
         task(_parent, { id }, context) {
+            exigirAutenticacao(context);
             return context.dataSources.tasks.findById(idInteiro(id));
         },
         tasks(_parent, _args, context) {
+            exigirAutenticacao(context);
             return context.dataSources.tasks.findAll();
         }
     },
     Mutation: {
         createTask(_parent, { input }, context) {
+            exigirAutenticacao(context);
             const task = {
                 title: validarTitulo(input.title),
                 description: input.description?.trim() || null,
@@ -32,6 +36,7 @@ module.exports = {
             return context.dataSources.tasks.create(task);
         },
         async updateTask(_parent, { id, input }, context) {
+            exigirAutenticacao(context);
             const updates = {};
             if (Object.prototype.hasOwnProperty.call(input, 'title')) {
                 updates.title = validarTitulo(input.title);
@@ -54,6 +59,7 @@ module.exports = {
             return task;
         },
         async deleteTask(_parent, { id }, context) {
+            exigirAutenticacao(context);
             const task = await context.dataSources.tasks.delete(idInteiro(id));
             if (!task) throw erroTaskNaoEncontrada();
             return task;

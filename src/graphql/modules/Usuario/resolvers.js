@@ -2,6 +2,7 @@ const ValidationError = require('../../../errors/ValidationError');
 const NotFoundError = require('../../../errors/NotFoundError');
 const ConflictError = require('../../../errors/ConflictError');
 const idInteiro = require('../../../db/ids');
+const { hashPassword } = require('../../../auth/passwords');
 
 function validarUsuario(nome, email) {
     const emailNormalizado = email?.trim().toLowerCase();
@@ -65,11 +66,17 @@ module.exports = {
         }
     },
     Mutation: {
-        criarUsuario(_parent, args, context) {
-            const { nome, email, telefone = null, status } = args.input;
+        async criarUsuario(_parent, args, context) {
+            const { nome, email, senha, telefone = null, status } = args.input;
             const emailNormalizado = validarUsuario(nome, email);
+            if (senha.length < 8) {
+                throw new ValidationError('A senha deve ter pelo menos 8 caracteres.', {
+                    code: 'SENHA_INVALIDA', campo: 'senha'
+                });
+            }
+            const password_hash = await hashPassword(senha);
             return salvarUsuario(context.dataSources.usuarios.create({
-                nome, email: emailNormalizado, telefone_fixo: telefone, status
+                nome, email: emailNormalizado, password_hash, telefone_fixo: telefone, status
             }));
         },
         atualizarUsuario(_parent, args, context, info) {

@@ -1,0 +1,13 @@
+type AuthPayload {
+    token: String!
+    usuario: Usuario!
+}
+
+input LoginInput {
+    email: String!
+    senha: String!
+}
+
+extend type Mutation {
+    login(input: LoginInput!): AuthPayload!
+}

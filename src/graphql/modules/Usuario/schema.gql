@@ -20,6 +20,7 @@ type Query {
 input CriarUsuarioInput {
     nome: String!
     email: String!
+    senha: String!
     telefone: String
     status: StatusUsuario! = ATIVO
 }

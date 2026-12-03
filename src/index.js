@@ -4,8 +4,10 @@ const { startStandaloneServer } = require("@apollo/server/standalone");
 const { typeDefs, resolvers } = require('./graphql/modules');
 const conectarBanco = require('./db/conexao');
 const criarDataSources = require('./datasources');
+const { assertJwtSecret, criarContextoAutenticacao } = require('./auth/jwt');
 
 async function startServer() {
+    assertJwtSecret();
     const db = conectarBanco();
     try {
         await db.raw('select 1');
@@ -16,7 +18,10 @@ async function startServer() {
         });
         const { url } = await startStandaloneServer(server, {
             listen: { port: 4000 },
-            context: async () => ({ dataSources: criarDataSources(db) })
+            context: async ({ req }) => ({
+                ...criarContextoAutenticacao(req.headers.authorization),
+                dataSources: criarDataSources(db)
+            })
         });
 
         console.log(`Servidor pronto em ${url}`);

@@ -1,6 +1,6 @@
 # GraphQL com PostgreSQL
 
-O PostgreSQL armazena usuários, perfis e contatos. Cada usuário pode ter vários contatos do tipo `EMAIL` ou `TELEFONE`. A chave estrangeira garante que cada contato pertença a um usuário existente. Ao excluir um usuário, o PostgreSQL também remove seus contatos e perfil.
+O PostgreSQL armazena usuários, perfis, contatos e tasks. Cada usuário pode ter vários contatos do tipo `EMAIL` ou `TELEFONE`. A chave estrangeira garante que cada contato pertença a um usuário existente. Ao excluir um usuário, o PostgreSQL também remove seus contatos e perfil.
 
 ## Rodar localmente
 
@@ -9,11 +9,22 @@ Crie um banco vazio chamado `graphql` no PostgreSQL e use uma conta com permiss�
 ```powershell
 npm.cmd install
 $env:DATABASE_URL = 'postgresql://USUARIO:SENHA@localhost:5432/graphql'
+$env:JWT_SECRET = 'COLE_AQUI_UM_SEGREDO_ALEATORIO_COM_PELO_MENOS_32_CARACTERES'
 npm.cmd run db:migrate
 npm.cmd start
 ```
 
-A migration cria as três tabelas e cadastra Paulo e Lucas com seus perfis de exemplo. Cada execução de `db:migrate` aplica apenas as migrations pendentes. Com o servidor rodando, abra `http://localhost:4000/` para executar as operações.
+Gere um segredo com `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` e use o resultado como `JWT_SECRET`. O servidor exige esse segredo para iniciar. As migrations criam as tabelas e cadastram os usuários e perfis iniciais; cada execução de `db:migrate` aplica apenas as migrations pendentes. Com o servidor rodando, abra `http://localhost:4000/` para executar as operações.
+
+## Autenticação JWT
+
+Crie uma conta com `criarUsuario`, informando `senha` com pelo menos 8 caracteres. A senha é armazenada como hash. Em seguida, use [login.graphql](src/graphql/examples/login.graphql) com os valores de [login.variables.json](src/graphql/examples/login.variables.json) para obter um token com validade de uma hora. Envie-o nas operações de tasks pelo cabeçalho HTTP:
+
+```json
+{ "Authorization": "Bearer SEU_TOKEN" }
+```
+
+As operações `task`, `tasks`, `createTask`, `updateTask` e `deleteTask` exigem autenticação. O login e o cadastro continuam públicos. Todas as contas autenticadas compartilham a lista de tasks; elas ainda não pertencem a um usuário específico. Usuários que já existiam antes da migration de senha não têm hash e precisam passar por uma redefinição de senha segura antes de fazer login; o projeto ainda não implementa esse fluxo.
 
 ## Contatos
 
@@ -31,7 +42,7 @@ Cada usuário pode cadastrar um mesmo valor uma vez por tipo. Emails de usuário
 
 - `parent` é o resultado do resolver pai. Em `Usuario.contatos`, ele contém o usuário cujo ID filtra os contatos.
 - `args` contém os argumentos do campo, como `args.input` em `criarContato`.
-- `context.db` fornece a instância do Knex que o Apollo disponibiliza à requisição.
+- `context.dataSources` fornece os acessos ao banco; `context.user` contém a identidade extraída do JWT verificado.
 - `info.fieldName` identifica o nome do campo no schema. Nos erros de registro inexistente, aparece em `extensions.operacao`. Se a consulta usa um alias, o GraphQL mostra o alias em `path` e o nome do campo continua em `extensions.operacao`.
 
 ## O que é Knex.js?

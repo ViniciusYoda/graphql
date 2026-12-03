@@ -7,6 +7,10 @@ class UsuariosDataSource {
         return this.db('usuarios').where('id', id).first();
     }
 
+    findByEmail(email) {
+        return this.db('usuarios').whereRaw('lower(btrim(email)) = ?', [email]).first();
+    }
+
     findFirst() {
         return this.db('usuarios').orderBy('id').first();
     }

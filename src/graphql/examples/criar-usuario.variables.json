@@ -2,6 +2,7 @@
   "input": {
     "nome": "Ana",
     "email": "ana@email.com",
+    "senha": "SUBSTITUA-POR-UMA-SENHA-FORTE",
     "telefone": "11 98765 4321"
   }
 }
