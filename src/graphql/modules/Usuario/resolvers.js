@@ -1,18 +1,20 @@
-const { GraphQLError } = require('graphql');
+const ValidationError = require('../../../errors/ValidationError');
+const NotFoundError = require('../../../errors/NotFoundError');
+const ConflictError = require('../../../errors/ConflictError');
 const idInteiro = require('../../../db/ids');
 
 function validarUsuario(nome, email) {
     const emailNormalizado = email?.trim().toLowerCase();
 
     if (!nome?.trim()) {
-        throw new GraphQLError('Informe o nome do usuário.', {
-            extensions: { code: 'NOME_OBRIGATORIO', campo: 'nome' }
+        throw new ValidationError('Informe o nome do usuário.', {
+            code: 'NOME_OBRIGATORIO', campo: 'nome'
         });
     }
 
     if (!emailNormalizado || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
-        throw new GraphQLError('Informe um email válido.', {
-            extensions: { code: 'EMAIL_INVALIDO', campo: 'email' }
+        throw new ValidationError('Informe um email válido.', {
+            code: 'EMAIL_INVALIDO', campo: 'email'
         });
     }
 
@@ -21,8 +23,8 @@ function validarUsuario(nome, email) {
 
 function exigirUsuario(usuario, info) {
     if (!usuario) {
-        throw new GraphQLError('Usuário não encontrado.', {
-            extensions: { code: 'USUARIO_NAO_ENCONTRADO', campo: 'id', operacao: info.fieldName }
+        throw new NotFoundError('Usuário não encontrado.', {
+            code: 'USUARIO_NAO_ENCONTRADO', campo: 'id', operacao: info.fieldName
         });
     }
     return usuario;
@@ -33,8 +35,8 @@ async function salvarUsuario(operacao) {
         return await operacao;
     } catch (erro) {
         if (erro.code === '23505' && erro.constraint === 'usuarios_email_unico') {
-            throw new GraphQLError('Já existe um usuário com este email.', {
-                extensions: { code: 'EMAIL_DUPLICADO', campo: 'email' }
+            throw new ConflictError('Já existe um usuário com este email.', {
+                code: 'EMAIL_DUPLICADO', campo: 'email'
             });
         }
         throw erro;
@@ -81,8 +83,8 @@ module.exports = {
 
                 const emailNormalizado = validarUsuario(nome, email);
                 if (status === null) {
-                    throw new GraphQLError('Informe o status do usuário.', {
-                        extensions: { code: 'STATUS_OBRIGATORIO', campo: 'status' }
+                    throw new ValidationError('Informe o status do usuário.', {
+                        code: 'STATUS_OBRIGATORIO', campo: 'status'
                     });
                 }
 

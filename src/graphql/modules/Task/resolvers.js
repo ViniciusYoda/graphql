@@ -1,17 +1,14 @@
-const { GraphQLError } = require('graphql');
+const ValidationError = require('../../../errors/ValidationError');
+const NotFoundError = require('../../../errors/NotFoundError');
 const idInteiro = require('../../../db/ids');
 
 function erroTaskNaoEncontrada() {
-    return new GraphQLError('Task not found.', {
-        extensions: { code: 'TASK_NOT_FOUND' }
-    });
+    return new NotFoundError('Task not found.', { code: 'TASK_NOT_FOUND' });
 }
 
 function validarTitulo(title) {
     if (typeof title !== 'string' || !title.trim()) {
-        throw new GraphQLError('Task title cannot be empty.', {
-            extensions: { code: 'BAD_USER_INPUT', field: 'title' }
-        });
+        throw new ValidationError('Task title cannot be empty.', { field: 'title' });
     }
     return title.trim();
 }
@@ -44,16 +41,12 @@ module.exports = {
             }
             if (Object.prototype.hasOwnProperty.call(input, 'status')) {
                 if (!input.status) {
-                    throw new GraphQLError('Task status cannot be null.', {
-                        extensions: { code: 'BAD_USER_INPUT', field: 'status' }
-                    });
+                    throw new ValidationError('Task status cannot be null.', { field: 'status' });
                 }
                 updates.status = input.status;
             }
             if (Object.keys(updates).length === 0) {
-                throw new GraphQLError('Provide at least one field to update.', {
-                    extensions: { code: 'BAD_USER_INPUT' }
-                });
+                throw new ValidationError('Provide at least one field to update.');
             }
 
             const task = await context.dataSources.tasks.update(idInteiro(id), updates);

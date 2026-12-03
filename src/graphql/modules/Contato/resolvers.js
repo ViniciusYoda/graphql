@@ -1,9 +1,11 @@
-const { GraphQLError } = require('graphql');
+const ValidationError = require('../../../errors/ValidationError');
+const NotFoundError = require('../../../errors/NotFoundError');
+const ConflictError = require('../../../errors/ConflictError');
 const idInteiro = require('../../../db/ids');
 
 function usuarioNaoEncontrado(info) {
-    return new GraphQLError('Usuário não encontrado.', {
-        extensions: { code: 'USUARIO_NAO_ENCONTRADO', campo: 'usuarioId', operacao: info.fieldName }
+    return new NotFoundError('Usuário não encontrado.', {
+        code: 'USUARIO_NAO_ENCONTRADO', campo: 'usuarioId', operacao: info.fieldName
     });
 }
 
@@ -25,8 +27,8 @@ module.exports = {
             const { tipo } = input;
             const valor = tipo === 'EMAIL' ? input.valor.trim().toLowerCase() : input.valor.trim();
             if (!valor || (tipo === 'EMAIL' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor))) {
-                throw new GraphQLError('Informe um valor válido para o contato.', {
-                    extensions: { code: 'CONTATO_INVALIDO', campo: 'valor' }
+                throw new ValidationError('Informe um valor válido para o contato.', {
+                    code: 'CONTATO_INVALIDO', campo: 'valor'
                 });
             }
 
@@ -35,8 +37,8 @@ module.exports = {
             } catch (erro) {
                 if (erro.code === '23503') throw usuarioNaoEncontrado(info);
                 if (erro.code === '23505' && erro.constraint === 'contatos_usuario_tipo_valor_unico') {
-                    throw new GraphQLError('Este contato já está cadastrado para o usuário.', {
-                        extensions: { code: 'CONTATO_DUPLICADO', campo: 'valor' }
+                    throw new ConflictError('Este contato já está cadastrado para o usuário.', {
+                        code: 'CONTATO_DUPLICADO', campo: 'valor'
                     });
                 }
                 throw erro;
@@ -45,8 +47,8 @@ module.exports = {
         async deletarContato(_parent, args, context, info) {
             const contato = await context.dataSources.contatos.delete(idInteiro(args.id));
             if (!contato) {
-                throw new GraphQLError('Contato não encontrado.', {
-                    extensions: { code: 'CONTATO_NAO_ENCONTRADO', campo: 'id', operacao: info.fieldName }
+                throw new NotFoundError('Contato não encontrado.', {
+                    code: 'CONTATO_NAO_ENCONTRADO', campo: 'id', operacao: info.fieldName
                 });
             }
             return contato;
