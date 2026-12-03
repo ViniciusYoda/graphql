@@ -53,11 +53,12 @@ module.exports = {
         }
     },
     Query: {
-        usuario(_parent, args, context) {
+        async usuario(_parent, args, context, info) {
             const { id } = args;
-            return id
+            const usuario = id
                 ? context.dataSources.usuarios.findById(idInteiro(id))
                 : context.dataSources.usuarios.findFirst();
+            return exigirUsuario(await usuario, info);
         },
         usuarios(_parent, args, context) {
             return context.dataSources.usuarios.findByStatus(args.status);
