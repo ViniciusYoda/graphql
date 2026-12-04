@@ -2,6 +2,8 @@
 
 O servidor e as migrations são implementados em TypeScript. `npm run build` compila o projeto para `dist/`; `npm start` e `npm run db:migrate` compilam automaticamente antes de executar.
 
+A aplicação web React usa Apollo Client para login, CRUD de tasks e subscriptions em tempo real. Com o servidor GraphQL iniciado, rode `npm run client:dev` e abra `http://localhost:5173/`. Os endereços padrão da API são `http://localhost:4000/` (HTTP) e `ws://localhost:4000/graphql` (WebSocket); podem ser alterados com `VITE_GRAPHQL_HTTP_URL` e `VITE_GRAPHQL_WS_URL`.
+
 O PostgreSQL armazena usuários, perfis, contatos e tasks. Cada usuário pode ter vários contatos do tipo `EMAIL` ou `TELEFONE`. A chave estrangeira garante que cada contato pertença a um usuário existente. Ao excluir um usuário, o PostgreSQL também remove seus contatos e perfil.
 
 ## Rodar localmente
