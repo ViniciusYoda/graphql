@@ -4,6 +4,7 @@ import NotFoundError from '../../../errors/NotFoundError';
 import { exigirAutenticacao } from '../../../auth/jwt';
 import idInteiro from '../../../db/ids';
 import type { AppContext, Task, TaskStatus } from '../../../types';
+import { publishTaskEvent, taskEventsPubSub, type TaskEvent } from '../../../realtime/taskEvents';
 
 function erroTaskNaoEncontrada(): NotFoundError {
     return new NotFoundError('Task not found.', { code: 'TASK_NOT_FOUND' });
@@ -41,7 +42,7 @@ export default {
         }
     },
     Mutation: {
-        createTask(
+        async createTask(
             _parent: unknown,
             { input }: CreateTaskArgs,
             context: AppContext,
@@ -53,7 +54,9 @@ export default {
                 description: input.description?.trim() || null,
                 status: input.status ?? 'TODO'
             };
-            return context.dataSources.tasks.create(task);
+            const createdTask = await context.dataSources.tasks.create(task);
+            await publishTaskEvent('CREATED', createdTask);
+            return createdTask;
         },
         async updateTask(
             _parent: unknown,
@@ -81,6 +84,7 @@ export default {
 
             const task = await context.dataSources.tasks.update(idInteiro(id), updates);
             if (!task) throw erroTaskNaoEncontrada();
+            await publishTaskEvent('UPDATED', task);
             return task;
         },
         async deleteTask(
@@ -92,7 +96,24 @@ export default {
             exigirAutenticacao(context);
             const task = await context.dataSources.tasks.delete(idInteiro(id));
             if (!task) throw erroTaskNaoEncontrada();
+            await publishTaskEvent('DELETED', task);
             return task;
+        }
+    },
+    Subscription: {
+        taskEvents: {
+            subscribe(
+                _parent: unknown,
+                _args: Record<string, never>,
+                context: AppContext,
+                _info: GraphQLResolveInfo
+            ): AsyncIterableIterator<TaskEvent> {
+                exigirAutenticacao(context);
+                return taskEventsPubSub.asyncIterableIterator<TaskEvent>('TASK_EVENTS');
+            },
+            resolve(payload: TaskEvent): TaskEvent {
+                return payload;
+            }
         }
     }
 };

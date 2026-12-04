@@ -1,0 +1,11 @@
+subscription TaskEvents {
+  taskEvents {
+    type
+    task {
+      id
+      title
+      description
+      status
+    }
+  }
+}

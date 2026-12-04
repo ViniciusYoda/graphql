@@ -18,6 +18,19 @@ npm.cmd start
 
 Gere um segredo com `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` e use o resultado como `JWT_SECRET`. O servidor exige esse segredo para iniciar. As migrations criam as tabelas e cadastram os usuários e perfis iniciais; cada execução de `db:migrate` aplica apenas as migrations pendentes. Com o servidor rodando, abra `http://localhost:4000/` para executar as operações.
 
+## Subscriptions em tempo real
+
+Conecte um cliente GraphQL WebSocket compatível com `graphql-transport-ws` em `ws://localhost:4000/graphql`. Envie o JWT em `connectionParams`:
+
+```js
+createClient({
+  url: 'ws://localhost:4000/graphql',
+  connectionParams: { Authorization: `Bearer ${token}` }
+});
+```
+
+Use [task-events.graphql](src/graphql/examples/task-events.graphql) para receber eventos `CREATED`, `UPDATED` e `DELETED` depois que as mutations de tasks forem persistidas. A subscription exige autenticação; usuários autenticados recebem o feed compartilhado de tasks. Os eventos usam PubSub em memória e chegam a clientes conectados à mesma instância do servidor; para várias réplicas, será necessário um broker compartilhado.
+
 ## Autenticação JWT
 
 Crie uma conta com `criarUsuario`, informando `senha` com pelo menos 8 caracteres. A senha é armazenada como hash. Em seguida, use [login.graphql](src/graphql/examples/login.graphql) com os valores de [login.variables.json](src/graphql/examples/login.variables.json) para obter um token com validade de uma hora. Envie-o nas operações de tasks pelo cabeçalho HTTP:

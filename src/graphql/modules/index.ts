@@ -13,7 +13,8 @@ export const resolvers = {
     Usuario: { ...usuario.Usuario, ...contato.Usuario },
     Contato: contato.Contato,
     Query: { ...usuario.Query, ...task.Query },
-    Mutation: { ...usuario.Mutation, ...contato.Mutation, ...task.Mutation, ...auth.Mutation }
+    Mutation: { ...usuario.Mutation, ...contato.Mutation, ...task.Mutation, ...auth.Mutation },
+    Subscription: { ...task.Subscription }
 };
 
 export { typeDefs };

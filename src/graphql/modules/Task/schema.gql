@@ -4,11 +4,26 @@ enum TaskStatus {
     DONE
 }
 
+enum TaskEventType {
+    CREATED
+    UPDATED
+    DELETED
+}
+
 type Task {
     id: ID!
     title: String!
     description: String
     status: TaskStatus!
+}
+
+type TaskEvent {
+    type: TaskEventType!
+    task: Task!
+}
+
+type Subscription {
+    taskEvents: TaskEvent!
 }
 
 extend type Query {
