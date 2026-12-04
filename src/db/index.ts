@@ -1,4 +1,14 @@
-module.exports = [
+import type { UserStatus } from '../types';
+
+export interface SeedUser {
+    id: number;
+    nome: string;
+    email: string;
+    telefone_fixo: string;
+    status: UserStatus;
+}
+
+const usuarios: SeedUser[] = [
     {
         id: 1,
         nome: "Paulo",
@@ -14,3 +24,5 @@ module.exports = [
         status: "INATIVO"
     },
 ];
+
+export default usuarios;

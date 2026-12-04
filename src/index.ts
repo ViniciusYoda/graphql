@@ -1,24 +1,25 @@
-const { ApolloServer } = require("@apollo/server");
-const { startStandaloneServer } = require("@apollo/server/standalone");
+import { ApolloServer } from '@apollo/server';
+import { startStandaloneServer } from '@apollo/server/standalone';
 
-const { typeDefs, resolvers } = require('./graphql/modules');
-const conectarBanco = require('./db/conexao');
-const criarDataSources = require('./datasources');
-const { assertJwtSecret, criarContextoAutenticacao } = require('./auth/jwt');
+import { typeDefs, resolvers } from './graphql/modules';
+import conectarBanco from './db/conexao';
+import criarDataSources from './datasources';
+import { assertJwtSecret, criarContextoAutenticacao } from './auth/jwt';
+import type { AppContext } from './types';
 
 async function startServer() {
     assertJwtSecret();
     const db = conectarBanco();
     try {
         await db.raw('select 1');
-        const server = new ApolloServer({
+        const server = new ApolloServer<AppContext>({
             typeDefs,
             resolvers,
             plugins: [{ serverWillStart: async () => ({ serverWillStop: () => db.destroy() }) }]
         });
         const { url } = await startStandaloneServer(server, {
             listen: { port: 4000 },
-            context: async ({ req }) => ({
+            context: async ({ req }): Promise<AppContext> => ({
                 ...criarContextoAutenticacao(req.headers.authorization),
                 dataSources: criarDataSources(db)
             })
@@ -31,7 +32,7 @@ async function startServer() {
     }
 }
 
-startServer().catch((error) => {
+startServer().catch((error: unknown) => {
     console.error("Falha ao iniciar o servidor:", error);
     process.exitCode = 1;
 });

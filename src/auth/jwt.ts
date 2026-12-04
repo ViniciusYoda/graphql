@@ -1,7 +1,8 @@
-const jwt = require('jsonwebtoken');
-const AuthenticationError = require('../errors/AuthenticationError');
+import jwt from 'jsonwebtoken';
+import AuthenticationError from '../errors/AuthenticationError';
+import type { AuthenticatedUser, AppContext } from '../types';
 
-function getSecret() {
+function getSecret(): string {
     const secret = process.env.JWT_SECRET;
     if (!secret || Buffer.byteLength(secret) < 32) {
         throw new Error('Defina JWT_SECRET com pelo menos 32 caracteres.');
@@ -9,11 +10,11 @@ function getSecret() {
     return secret;
 }
 
-function assertJwtSecret() {
+export function assertJwtSecret(): void {
     getSecret();
 }
 
-function criarToken(usuario) {
+export function criarToken(usuario: Pick<AuthenticatedUser, 'id' | 'email'>): string {
     return jwt.sign(
         { email: usuario.email },
         getSecret(),
@@ -21,13 +22,13 @@ function criarToken(usuario) {
     );
 }
 
-function autenticarBearer(authorization) {
+function autenticarBearer(authorization: string): AuthenticatedUser {
     const match = /^Bearer\s+(\S+)$/i.exec(authorization || '');
     if (!match) {
         throw new AuthenticationError('Informe um token Bearer válido.');
     }
 
-    let payload;
+    let payload: string | jwt.JwtPayload;
     try {
         payload = jwt.verify(match[1], getSecret(), { algorithms: ['HS256'] });
     } catch (error) {
@@ -35,6 +36,10 @@ function autenticarBearer(authorization) {
             throw new AuthenticationError('Token inválido ou expirado.');
         }
         throw error;
+    }
+
+    if (typeof payload === 'string') {
+        throw new AuthenticationError('Token inválido ou expirado.');
     }
 
     const id = Number(payload.sub);
@@ -45,7 +50,9 @@ function autenticarBearer(authorization) {
     return { id, email: payload.email };
 }
 
-function criarContextoAutenticacao(authorization) {
+export function criarContextoAutenticacao(
+    authorization: string | undefined
+): Pick<AppContext, 'user' | 'authError'> {
     if (!authorization) return { user: null, authError: null };
 
     try {
@@ -56,15 +63,9 @@ function criarContextoAutenticacao(authorization) {
     }
 }
 
-function exigirAutenticacao(context) {
+export function exigirAutenticacao(context: Pick<AppContext, 'user' | 'authError'>): AuthenticatedUser {
     if (context.authError) throw context.authError;
     if (!context.user) throw new AuthenticationError();
     return context.user;
 }
 
-module.exports = {
-    assertJwtSecret,
-    criarToken,
-    criarContextoAutenticacao,
-    exigirAutenticacao
-};

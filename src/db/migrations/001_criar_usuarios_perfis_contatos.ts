@@ -1,7 +1,8 @@
-const usuarios = require('../index');
-const perfis = require('../perfis');
+import type { Knex } from 'knex';
+import usuarios from '../index';
+import perfis from '../perfis';
 
-exports.up = async function (knex) {
+export async function up(knex: Knex): Promise<void> {
     await knex.schema.createTable('usuarios', tabela => {
         tabela.increments('id');
         tabela.text('nome').notNullable();
@@ -41,7 +42,7 @@ exports.up = async function (knex) {
     }
 };
 
-exports.down = async function (knex) {
+export async function down(knex: Knex): Promise<void> {
     await knex.schema.dropTable('contatos');
     await knex.schema.dropTable('perfis');
     await knex.schema.dropTable('usuarios');

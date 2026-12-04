@@ -1,43 +1,68 @@
-const ValidationError = require('../../../errors/ValidationError');
-const NotFoundError = require('../../../errors/NotFoundError');
-const { exigirAutenticacao } = require('../../../auth/jwt');
-const idInteiro = require('../../../db/ids');
+import type { GraphQLResolveInfo } from 'graphql';
+import ValidationError from '../../../errors/ValidationError';
+import NotFoundError from '../../../errors/NotFoundError';
+import { exigirAutenticacao } from '../../../auth/jwt';
+import idInteiro from '../../../db/ids';
+import type { AppContext, Task, TaskStatus } from '../../../types';
 
-function erroTaskNaoEncontrada() {
+function erroTaskNaoEncontrada(): NotFoundError {
     return new NotFoundError('Task not found.', { code: 'TASK_NOT_FOUND' });
 }
 
-function validarTitulo(title) {
+function validarTitulo(title: string | null | undefined): string {
     if (typeof title !== 'string' || !title.trim()) {
         throw new ValidationError('Task title cannot be empty.', { field: 'title' });
     }
     return title.trim();
 }
 
-module.exports = {
+interface TaskArgs {
+    id: string;
+}
+
+interface CreateTaskArgs {
+    input: { title: string; description?: string | null; status?: TaskStatus | null };
+}
+
+interface UpdateTaskArgs {
+    id: string;
+    input: { title?: string | null; description?: string | null; status?: TaskStatus | null };
+}
+
+export default {
     Query: {
-        task(_parent, { id }, context) {
+        task(_parent: unknown, { id }: TaskArgs, context: AppContext, _info: GraphQLResolveInfo) {
             exigirAutenticacao(context);
             return context.dataSources.tasks.findById(idInteiro(id));
         },
-        tasks(_parent, _args, context) {
+        tasks(_parent: unknown, _args: Record<string, never>, context: AppContext, _info: GraphQLResolveInfo) {
             exigirAutenticacao(context);
             return context.dataSources.tasks.findAll();
         }
     },
     Mutation: {
-        createTask(_parent, { input }, context) {
+        createTask(
+            _parent: unknown,
+            { input }: CreateTaskArgs,
+            context: AppContext,
+            _info: GraphQLResolveInfo
+        ): Promise<Task> {
             exigirAutenticacao(context);
             const task = {
                 title: validarTitulo(input.title),
                 description: input.description?.trim() || null,
-                status: input.status
+                status: input.status ?? 'TODO'
             };
             return context.dataSources.tasks.create(task);
         },
-        async updateTask(_parent, { id, input }, context) {
+        async updateTask(
+            _parent: unknown,
+            { id, input }: UpdateTaskArgs,
+            context: AppContext,
+            _info: GraphQLResolveInfo
+        ): Promise<Task> {
             exigirAutenticacao(context);
-            const updates = {};
+            const updates: Partial<Task> = {};
             if (Object.prototype.hasOwnProperty.call(input, 'title')) {
                 updates.title = validarTitulo(input.title);
             }
@@ -58,7 +83,12 @@ module.exports = {
             if (!task) throw erroTaskNaoEncontrada();
             return task;
         },
-        async deleteTask(_parent, { id }, context) {
+        async deleteTask(
+            _parent: unknown,
+            { id }: TaskArgs,
+            context: AppContext,
+            _info: GraphQLResolveInfo
+        ): Promise<Task> {
             exigirAutenticacao(context);
             const task = await context.dataSources.tasks.delete(idInteiro(id));
             if (!task) throw erroTaskNaoEncontrada();

@@ -1,5 +1,7 @@
 # GraphQL com PostgreSQL
 
+O servidor e as migrations são implementados em TypeScript. `npm run build` compila o projeto para `dist/`; `npm start` e `npm run db:migrate` compilam automaticamente antes de executar.
+
 O PostgreSQL armazena usuários, perfis, contatos e tasks. Cada usuário pode ter vários contatos do tipo `EMAIL` ou `TELEFONE`. A chave estrangeira garante que cada contato pertença a um usuário existente. Ao excluir um usuário, o PostgreSQL também remove seus contatos e perfil.
 
 ## Rodar localmente

@@ -1,4 +1,6 @@
-exports.up = async function (knex) {
+import type { Knex } from 'knex';
+
+export async function up(knex: Knex): Promise<void> {
     await knex.schema.createTable('tasks', tabela => {
         tabela.increments('id');
         tabela.text('title').notNullable();
@@ -7,6 +9,6 @@ exports.up = async function (knex) {
     });
 };
 
-exports.down = async function (knex) {
+export async function down(knex: Knex): Promise<void> {
     await knex.schema.dropTable('tasks');
 };

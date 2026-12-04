@@ -1,4 +1,11 @@
-module.exports = [
+export interface SeedProfile {
+    id: string;
+    usuarioId: number;
+    bio: string;
+    cidade: string;
+}
+
+const perfis: SeedProfile[] = [
     {
         id: "1",
         usuarioId: 1,
@@ -12,3 +19,5 @@ module.exports = [
         cidade: "Uberlândia"
     }
 ];
+
+export default perfis;
